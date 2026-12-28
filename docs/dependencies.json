@@ -1,0 +1,37 @@
+[
+  {
+    "name": "cfg-if",
+    "version": "1.0.5",
+    "license": "MIT OR Apache-2.0",
+    "sha256": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+    "registry": "https://crates.io/crates/cfg-if/1.0.5"
+  },
+  {
+    "name": "getrandom",
+    "version": "0.4.4",
+    "license": "MIT OR Apache-2.0",
+    "sha256": "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f",
+    "registry": "https://crates.io/crates/getrandom/0.4.4"
+  },
+  {
+    "name": "libc",
+    "version": "0.2.192",
+    "license": "MIT OR Apache-2.0",
+    "sha256": "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308",
+    "registry": "https://crates.io/crates/libc/0.2.192"
+  },
+  {
+    "name": "r-efi",
+    "version": "7.2.0",
+    "license": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+    "sha256": "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4",
+    "registry": "https://crates.io/crates/r-efi/7.2.0"
+  },
+  {
+    "name": "zeroize",
+    "version": "1.9.2",
+    "license": "Apache-2.0 OR MIT",
+    "sha256": "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa",
+    "registry": "https://crates.io/crates/zeroize/1.9.2"
+  }
+]

@@ -1,0 +1,9 @@
+[package]
+name = "invoice-proof"
+version = "0.0.2"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+
+[dependencies]
+yuclaw-pqc = { path = ".." }
