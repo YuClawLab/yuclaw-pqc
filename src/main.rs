@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 #![forbid(unsafe_code)]
+mod ledger;
 use std::{
     env,
     fs::{self, File},
@@ -105,24 +106,24 @@ fn create_file(path: &Path, bytes: &[u8]) -> Result<()> {
 fn prepare(pin: &Path, env: &str, s: &str, dir: &Path) -> Result<()> {
     use std::os::unix::fs::DirBuilderExt;
     let key = PublicKey::from_der(&bounded(io_result(File::open(pin))?, 4096)?)?;
-    let job = Job::start(
-        &key,
-        match env {
-            "dev" => Environment::Dev,
-            "test" => Environment::Test,
-            _ => return Err(Error::Policy),
-        },
-        scenario(s)?,
-    )?;
-    let hex: String = job
-        .request()
-        .challenge()
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect();
+    if !matches!(env, "dev" | "test") {
+        return Err(Error::Policy);
+    }
+    scenario(s)?;
     io_result(fs::DirBuilder::new().mode(0o700).create(dir))?;
-    create_file(&dir.join("pin.der"), &key.to_der()?)?;
-    create_file(&dir.join("policy"), format!("{env} {s} {hex}").as_bytes())?;
+    let state = ledger::root(dir)?;
+    let nonce = ledger::reserve(&state)?;
+    let hex: String = nonce.iter().map(|v| format!("{v:02x}")).collect();
+    let policy = format!("{env} {s} {hex}");
+    let der = key.to_der()?;
+    create_file(
+        &state.join(format!("{hex}.issued")),
+        &[policy.as_bytes(), &der].concat(),
+    )?;
+    ledger::sync(&state)?;
+    create_file(&dir.join("pin.der"), &der)?;
+    create_file(&dir.join("policy"), policy.as_bytes())?;
+    ledger::sync(dir)?;
     output(format!("{hex}\n").as_bytes())
 }
 #[cfg(not(unix))]
@@ -142,18 +143,30 @@ fn admit(dir: &Path) -> Result<()> {
     };
     let req = request(env, s, nonce)?;
     let pin = PublicKey::from_der(&bounded(io_result(File::open(dir.join("pin.der")))?, 4096)?)?;
+    let state = ledger::root(dir)?;
+    ledger::fresh(&req)?;
+    let entry = bounded(
+        io_result(File::open(state.join(format!("{nonce}.issued"))))?,
+        8192,
+    )?;
+    if entry.as_slice() != [policy.as_slice(), &pin.to_der()?].concat() {
+        return Err(Error::Policy);
+    }
+    create_file(&state.join(format!("{nonce}.spent")), b"spent")?;
+    ledger::sync(&state)?;
     let signature = bounded(io::stdin().lock(), SIGNATURE_LEN)?;
     let csv = req.materialize(&pin, &signature)?;
+    ledger::fresh(&req)?;
     output(csv.as_bytes())
 }
 const HELP: &str = concat!(
-    "YuClaw v11 alpha | ML-DSA-65 and synthetic fixtures (Unix)\n",
+    "YuClaw v11 alpha | ML-DSA-87 and synthetic fixtures (Unix)\n",
     "  self-test\n  demo\n  keygen NEW_DIR (lab keys only)\n",
     "  prepare PIN.der ENV CASE NEW_JOB_DIR\n",
     "  issue SEED ENV CASE NONCE > approval.sig\n",
     "  admit JOB_DIR < approval.sig\n  check CASE < candidate.csv\n",
     "ENV dev/test | CASE payroll/shortfall/even/suite\n",
-    "Keep job state and signing keys separate from untrusted inputs.\n"
+    "Set YUCLAW_APPROVAL_LEDGER to a separate private absolute directory for prepare/admit. Keep job state and signing keys separate from untrusted inputs.\n"
 );
 fn run(args: &[&str]) -> Result<()> {
     match args {
@@ -172,7 +185,9 @@ fn run(args: &[&str]) -> Result<()> {
         ["prepare", key, env, s, dir] => prepare(Path::new(key), env, s, Path::new(dir)),
         ["issue", key, env, s, nonce] => {
             let req = request(env, s, nonce)?;
+            ledger::fresh(&req)?;
             let signature = req.approve(&read_key(Path::new(key))?)?;
+            ledger::fresh(&req)?;
             output(&signature)
         }
         ["admit", dir] => admit(Path::new(dir)),

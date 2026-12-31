@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 #![forbid(unsafe_code)]
-//! YuClaw PQC alpha 3. Experimental pure ML-DSA.
-//! The application API is pinned to 65. See mldsa for explicit profiles.
+//! YuClaw PQC engineering review. Experimental pure ML-DSA.
+//! The application API is pinned to 87. See mldsa for explicit profiles.
 //! No audit, certification or confidentiality claim.
 use zeroize::Zeroizing;
 pub mod guard;
@@ -14,9 +14,9 @@ mod sponge;
 mod tests;
 mod wire;
 
-pub const MESSAGE_CONTEXT: &[u8] = b"YuClaw.ca/v11/message/ML-DSA-65";
-pub const SIGNATURE_LEN: usize = 3309;
-const POLICY: mldsa::Profile = mldsa::Profile::Dsa65;
+pub const MESSAGE_CONTEXT: &[u8] = b"YuClaw.ca/v11/message-v2/ML-DSA-87";
+pub const SIGNATURE_LEN: usize = 4627;
+const POLICY: mldsa::Profile = mldsa::Profile::Dsa87;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {
     Entropy,

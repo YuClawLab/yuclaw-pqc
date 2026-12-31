@@ -40,7 +40,7 @@ checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "yuclaw-pqc"
-version = "11.0.0-alpha.4"
+version = "11.0.0-alpha.4.r3"
 dependencies = [
  "getrandom",
  "zeroize",

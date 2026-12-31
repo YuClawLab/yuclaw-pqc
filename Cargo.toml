@@ -1,8 +1,8 @@
 [package]
 name = "yuclaw-pqc"
-version = "11.0.0-alpha.4"
+version = "11.0.0-alpha.4.r3"
 edition = "2024"
-rust-version = "1.87"
+rust-version = "1.90"
 license = "MPL-2.0"
 description = "Experimental YuClaw implementation of pure ML-DSA and signed synthetic test data"
 publish = false

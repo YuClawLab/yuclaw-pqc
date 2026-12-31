@@ -19,7 +19,7 @@ fn context_lengths_key_formats_and_invalid_inputs() {
         let der = raw.to_der();
         let key = VerificationKey::from_der(profile, &der).unwrap();
         assert_eq!(key.as_bytes(), raw.as_bytes());
-        assert_eq!(PublicKey::from_der(&der).is_ok(), profile == Dsa65);
+        assert_eq!(PublicKey::from_der(&der).is_ok(), profile == Dsa87);
         for wrong in [Dsa44, Dsa65, Dsa87] {
             if wrong != profile {
                 assert!(VerificationKey::from_der(wrong, &der).is_err());

@@ -1,4 +1,20 @@
-# YuClaw PQC AJ 4
+# YuClaw PQC AJ 4 R3
+
+## Urgent post-quantum migration update
+
+[U.S. NIST accelerated its transition timeline](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition) on December 30, 2026. On December 11, [Canada’s OSFI urged federally regulated financial institutions](https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-expects-institutions-accelerate-post-quantum-cryptography-pqc-migration) to prioritize the highest PQC security level and prepare to replace cryptography quickly.
+
+R3 makes ML-DSA-87 the default for new Rust signatures. Its strict TLS 1.3 profile checks both peers’ ML-DSA-87 certificate chains and combines ML-KEM-1024 with P-384 for key exchange.
+
+**R3 source prerelease · breaking changes.** Use fresh keys and a separate approval ledger. The strict Go transport requires a prerelease toolchain. Use disposable keys and fictional data only.
+
+[**R3 release notes**](https://github.com/YuClawLab/yuclaw-pqc/releases/tag/v11.0.0-alpha.4.r3) · [Tagged source](https://github.com/YuClawLab/yuclaw-pqc/tree/v11.0.0-alpha.4.r3)
+
+Unix `prepare` and `admit` require the same private, canonical absolute directory in `YUCLAW_APPROVAL_LEDGER` outside every job tree. Create it once with mode 0700 under a trusted parent. The CLI enforces a 90-second window and shares one attempt across job copies. See [security limits](SECURITY.md).
+
+Use [Client87 and Server87](transport/README.md) explicitly. Both roles passed with Go 1.28rc1 against OpenSSL 3.6.3 and 4.0.3. Retest with stable Go before deployment. Never retry through a compatibility profile. For earlier application signatures, preserve the original key, context and explicit profile.
+
+## Application example
 
 **Sign invoices in Rust. Test hybrid TLS between services in Go.**
 
@@ -23,11 +39,10 @@ Use either component independently. The Rust package has two direct dependencies
 
 ## Run locally
 
-Use Git and stable Rust 1.87 or later. The initial fetch downloads locked dependencies. The example runs locally. The GitHub source carries Cargo version `11.0.0-alpha.4` and the public release name **AJ 4**. Cargo registry publication is disabled.
+Use Git and stable Rust 1.90 or later. The initial fetch downloads locked dependencies. The example runs locally. The candidate carries Cargo version `11.0.0-alpha.4.r3` and is separate from the public **AJ 4** release. Cargo registry publication is disabled.
 
 ```sh
-git clone https://github.com/YuClawLab/yuclaw-pqc.git
-cd yuclaw-pqc
+# From the unpacked R3 source directory
 cargo fetch --locked
 cargo fetch --locked --manifest-path integration/Cargo.toml
 cargo run --release --frozen --manifest-path integration/Cargo.toml
@@ -45,7 +60,7 @@ The default suite exercises [published test vectors](docs/TESTS.md). Two optiona
 
 ### Optional service transport
 
-With Go 1.26.12 or a compatible newer toolchain, run from the repository root.
+With Go 1.28rc1 for this evaluation, run from the repository root.
 
 ```sh
 cd transport
@@ -53,7 +68,7 @@ go test -count=1 -v ./...
 cd ..
 ```
 
-The HTTPS tests exercise `X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`. Rejection cases include a wrong pin, missing client certificate and classical-only offers. The tests use classical ECDSA certificates for mutual authentication. Hybrid key establishment protects the negotiated connection. The Rust signature protects the message through later storage and forwarding. Signing a message does not hide its contents.
+The HTTPS tests exercise `X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`. Rejection cases include a wrong pin, missing client certificate and classical-only offers. The compatibility tests use ECDSA certificates. The strict profile requires ML-DSA-87 authentication through the trust anchor. Hybrid key establishment protects the negotiated connection. The Rust signature protects the message through later storage and forwarding. Signing a message does not hide its contents.
 
 ### Interoperability checks
 
@@ -70,6 +85,8 @@ In local tests with OpenSSL 4.0.3, YuClaw and OpenSSL verified each other's sign
 Algorithm selection is one part of a deployment decision. Neither the TLS profile nor a particular system receives approval through this mapping. Consult the [NIST and Canadian CMVP](https://csrc.nist.gov/projects/cryptographic-module-validation-program) and the receiving organization's assurance requirements. See [transport decisions and local OpenSSL results](docs/ALPHA4.md).
 
 ## Performance
+
+These timings describe the original AJ 4 build. R3 has a different default signature profile.
 
 **36.4 µs per ML-DSA-65 verification** using one thread on an Apple M5 Pro (macOS arm64) with a reused public key. The table shows the median time per operation across 90 batches. Lower is faster.
 
@@ -107,7 +124,7 @@ yuclaw-pqc = { path = "../yuclaw-pqc" }
 use yuclaw_pqc::{Result, mldsa::{Profile, SigningKey, VerificationKey}};
 
 fn check_example() -> Result<()> {
-    let profile = Profile::Dsa65;
+    let profile = Profile::Dsa87;
     let key = SigningKey::generate(profile)?;
     let context = b"ExampleProduct/receipt/v1";
     let message = b"TEST-0042 CAD 200.00";
@@ -125,10 +142,10 @@ Provision the verifier's key independently of the artifact. Specify the expected
 | Profile | Raw public key | Detached signature | Application use |
 |---|---:|---:|---|
 | ML-DSA-44 | 1,312 bytes | 2,420 bytes | Explicit API |
-| ML-DSA-65 | 1,952 bytes | 3,309 bytes | Explicit API and fixed YuClaw profile |
-| ML-DSA-87 | 2,592 bytes | 4,627 bytes | Explicit API |
+| ML-DSA-65 | 1,952 bytes | 3,309 bytes | Explicit API |
+| ML-DSA-87 | 2,592 bytes | 4,627 bytes | Explicit API and R3 default |
 
-The root PrivateKey and PublicKey types preserve the original application context. General-purpose callers can use the mldsa module with 0–255 context bytes. Keep each key dedicated to one purpose. Never expose a generic signing service with a fixture authority's key.
+The root PrivateKey and PublicKey types use the R3 application context. General-purpose callers can use the mldsa module with 0–255 context bytes. Keep each key dedicated to one purpose. Never expose a generic signing service with a fixture authority's key.
 
 ### Bound the size of a stream
 

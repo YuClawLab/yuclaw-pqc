@@ -3,7 +3,7 @@
 //! Only approval signatures move between systems. Materialize from local constants.
 use crate::{Error, PrivateKey, PublicKey, Result};
 
-const CONTEXT: &[u8] = b"YuClaw.ca/v11/fixture/ML-DSA-65";
+const CONTEXT: &[u8] = b"YuClaw.ca/v11/fixture-v2/ML-DSA-87";
 const HEADER: &str = "case_id,name,sin,alberta_health_number,date_of_birth,address,opening_cad_cents,payroll_cad_cents,receipt_cad_cents\n";
 const BALANCED: &str =
     "DEMO-A,TEST PERSON A,TEST-SIN-A,TEST-PHN-A,TEST-DOB-A,TEST-ADDRESS-A,150000,100000,50000\n";
@@ -60,7 +60,7 @@ impl Request {
     }
     /// Fixed prefix, one-byte environment and scenario, 32-byte nonce, exact CSV to EOF.
     pub fn transcript(&self) -> Vec<u8> {
-        let mut out = b"YUCLAW11/FIXTURE/1\0".to_vec();
+        let mut out = b"YUCLAW11/FIXTURE/2\0".to_vec();
         out.push(match self.environment {
             Environment::Dev => 1,
             Environment::Test => 2,
