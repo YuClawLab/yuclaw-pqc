@@ -1,5 +1,19 @@
 # YuClaw PQC AJ 4
 
+## Urgent post-quantum migration update
+
+[U.S. NIST accelerated its transition timeline](https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition) on December 30, 2026. On December 11, [Canada’s OSFI urged federally regulated financial institutions](https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-expects-institutions-accelerate-post-quantum-cryptography-pqc-migration) to prioritize the highest PQC security level and prepare to replace cryptography quickly.
+
+R3 makes ML-DSA-87 the default for new Rust signatures. Its strict TLS 1.3 profile checks both peers’ ML-DSA-87 certificate chains and combines ML-KEM-1024 with P-384 for key exchange.
+
+**Separate source prerelease · breaking changes.** Use fresh keys and a separate approval ledger. The strict Go transport requires a prerelease toolchain. Use disposable keys and fictional data only.
+
+[**YuClaw PQC AJ 4 R3 prerelease**](https://github.com/YuClawLab/yuclaw-pqc/releases/tag/v11.0.0-alpha.4.r3) · [Tagged source](https://github.com/YuClawLab/yuclaw-pqc/tree/v11.0.0-alpha.4.r3)
+
+The default branch retains the original AJ 4 API. Select the R3 tag above to evaluate the new profile.
+
+## AJ 4 overview
+
 **Sign invoices in Rust. Test hybrid TLS between services in Go.**
 
 A supplier signs a CAD 200 invoice. Someone changes the amount to CAD 250 before it reaches accounts payable. The original signature still travels with the invoice. **Will your application accept it?**
